@@ -15,4 +15,5 @@
 #define TOUCH_SDA 15
 #define TOUCH_SCL 7
 // Free GPIO is scarce, which is fine: design decision 2026-12-25
-// is NO extra sensors. One board, USB power, done.
+// is one board + USB power. Optional LD2410 presence upgrade
+// needs a spare UART - check revision pinout first.

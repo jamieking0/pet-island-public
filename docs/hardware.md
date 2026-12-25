@@ -1,6 +1,6 @@
 # Hardware
 
-No extra sensors, no wiring, no soldering. Each person needs exactly:
+The base kit needs no wiring and no soldering. Each person needs exactly:
 
 1. **Waveshare ESP32-S3-Touch-LCD-4** — square 4-inch 480x480
    capacitive touchscreen with ESP32-S3 built in (16MB flash,
@@ -19,8 +19,13 @@ Shared hub: Raspberry Pi 3 or better running llama.cpp +
 Qwen2.5-0.5B, broadcasting the island Wi-Fi AP, with optional
 hourly weather radio-swap.
 
-Explicitly not needed: presence sensors, microphone, speaker,
-battery, SD card, desk PC.
+Not needed: microphone, speaker, battery, SD card, computer.
+
+Optional upgrade: an LD2410 mmWave presence sensor (about $5-10,
+UART) lets the pet know when someone is actually sitting there -
+wake/greet on arrival, sleepy clock when away, presence-aware
+encounters. It works through plastic, so it can hide inside the
+housing. Check your board revision exposes a spare UART first.
 
 Board revision warning: V1-V3 vs V4 differ in IO expander/helper
 chip and touch interrupt pin. Check the silkscreen on arrival;

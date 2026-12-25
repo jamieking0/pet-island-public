@@ -2,10 +2,10 @@
 
 Target: Waveshare ESP32-S3-Touch-LCD-4 (480x480 capacitive,
 16MB flash, 8MB PSRAM). Stack: PlatformIO + Arduino core + LVGL.
-One firmware image for every teammate; identity comes from config.
+One firmware image for every companion; identity comes from config.
 
 ## Principles
-- Island only: joins PetIsland (10.42.0.1), never the work network.
+- Island only: joins PetIsland (10.42.0.1), never your existing network.
 - Dumb terminal, smart brain: pet state, personalities, memories,
   scheduling all live on the Pi. Firmware renders and reports.
 - Offline graceful: if the brain is unreachable, idle clock + sprite
@@ -40,7 +40,7 @@ talking, surprised. Weather overlays: scarf, sunglasses, umbrella.
   own stats, weather, time, unread notes, pending encounter
   lines, nearby pets. One endpoint, one request.
 - POST /register on setup; POST /note for messages;
-  POST /presence reserved (unused; no sensors).
+  POST /presence for the optional presence-sensor upgrade.
 - Time from brain payload (Pi syncs hourly); RTC free-runs
   between polls. No NTP to the outside.
 - OTA: brain serves firmware binary on island; device checks
@@ -52,14 +52,19 @@ talking, surprised. Weather overlays: scarf, sunglasses, umbrella.
   in next poll. Brain decides encounters (presence + energy).
 - BLE is discovery only; all data flows over island Wi-Fi.
 
-## Presence (no extra sensors)
-Decision 2026-12-25: skip presence sensors. Teammates buy ONE
-thing - the touchscreen board with ESP32-S3 built in - plus a
-USB cable/power. No wiring, no soldering, no sensor calibration.
-- Away/present is approximated: quiet hours, touch activity,
-  BLE neighbours seen, and manual quiet mode (long-press).
-- Encounters run on scheduler + energy, not desk presence.
-- Brain /presence endpoint stays for possible future use.
+## Presence (optional upgrade)
+The base kit is one board plus USB power - no wiring, no soldering.
+Away/present is approximated with quiet hours, touch activity, BLE
+neighbours seen, and manual quiet mode (long-press), and encounters
+run on scheduler + energy.
+
+Optional upgrade: add an LD2410 mmWave presence sensor (UART,
+hides behind the plastic housing, detects a stationary person and
+reports distance). With it, the pet can wake and greet you when you
+sit down, go sleepy when the desk is empty, and report real presence
+to the brain via POST /presence so encounters can prefer owners who
+are actually around. Check your board revision exposes a spare UART
+before ordering.
 
 ## Setup wizard (first boot, all on-device)
 1. Hatch/welcome 2. Pet name + owner (keyboard)

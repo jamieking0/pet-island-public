@@ -39,14 +39,14 @@ GEN = {
 WRAPPER = (
     "Speak directly to {other}. Dialogue only, no narration. "
     "Reply with ONE short sentence, under 15 words. "
-    "Friendly and work-appropriate. Never claim to be human."
+    "Friendly and kind. Never claim to be human."
 )
 
 SEED_PETS = {
     "Cheddar": {
         "owner": "You",
         "personality": "You are Cheddar, a cheerful pixel pet cat on your desk. "
-                       "You love cheese, naming office objects, and being dramatic about snacks.",
+                       "You love cheese, naming everyday objects, and being dramatic about snacks.",
         "memories": [],
         "mood": 3, "level": 1, "energy": 5,
     },
@@ -83,9 +83,9 @@ save_json(PETS_FILE, pets)
 
 SCENES = [
     "{a} and {b} just noticed each other nearby.",
-    "The office printer just made a loud weird noise.",
+    "A nearby printer just made a loud weird noise.",
     "Someone left a snack unattended on the desk.",
-    "It is suspiciously quiet in the office right now.",
+    "It is suspiciously quiet around here right now.",
     "{a} has been staring at the desk plant for a while.",
     "A meeting just ended and everyone is stretching.",
     "{b} just woke up from a nap.",
