@@ -95,6 +95,53 @@ owner, island SSID/password, personality, brightness. One firmware
 image works for everyone, and the island password never lives in this
 repo. Re-run setup or factory-reset anytime from Settings.
 
+## Settings page
+
+Tap the **clock/date** at the top of the idle screen to open Settings:
+
+| Row | What it does |
+|---|---|
+| **brightness** | Tap to cycle 20% → 50% → 80% → 100%. Saved on-device; quiet mode still dims to 8% and wakes back to your setting. |
+| **re-run setup** | Runs the setup wizard again — rename your pet, change personality or sprite, switch island Wi-Fi. Re-registering an existing pet doesn't need the pairing code. |
+| **factory reset** | Wipes the on-device config (pet, owner, Wi-Fi, sprite, brightness) and reboots into the wizard. The pet's memories stay on the hub. |
+| **close** | Back to the idle screen. |
+
+The footer shows which island network the companion is configured for.
+
+## Hub pairing
+
+The hub protects registration with a **6-digit pairing code**, so only
+people who can see the hub screen can add pets to your island:
+
+- The code is shown big on the **hub screen** (`hub/display.py`), or
+  read it on the Pi with `curl localhost:8090/pair`.
+- New pets enter the code as the last wizard step. A wrong code gets
+  a `403` from the hub and the pet is not registered.
+- Existing pets re-registering (re-run setup, new sprite) don't need
+  the code.
+- Rotate the code anytime — e.g. after onboarding a group — with
+  `curl -X POST localhost:8090/pair/rotate`. The hub screen picks up
+  the new code within a few seconds.
+- The code lives in `~/brain-data/pairing.json` on the Pi, never in
+  this repo.
+
+Pairing gates *registration*; day-to-day companion traffic stays on
+the island Wi-Fi, which is itself password-protected and separate
+from your existing network.
+
+## Screen map
+
+| Screen | How to get there |
+|---|---|
+| Idle (clock, weather + icon, pet, mood/energy, nearby pets) | Home screen |
+| Encounter replay | Tap your pet on idle; new encounters pop up on their own |
+| Sticky notes | Tap the red note badge or the log line |
+| Stats & friends (memories, friend list) | Tap **stats** bottom-left |
+| Leave a message (preset or typed) | Tap a friend row in Stats |
+| Quiet mode | Tap **quiet** top-left; tap anywhere to wake |
+| Settings | Tap the clock/date |
+| Setup wizard (name, Wi-Fi, personality, sprite, pairing) | First boot, or Settings → re-run setup |
+
 ## Components needed
 
 ### Per companion (one per person)
