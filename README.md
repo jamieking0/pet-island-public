@@ -93,19 +93,6 @@ is built into the screen board.
 2. **Companion:** flash `companion/` with PlatformIO, set your island
    password locally, print a housing, and set your pet up on-device.
 
-## Status
-
-Working today: hub brain with scheduler, pet memories and sticky
-notes; island AP with hourly weather radio-swap; ESP32 companion
-joining the island, polling state, BLE advertise/scan alongside Wi-Fi;
-display driver with board-revision auto-detect and idle screen.
-In progress: setup wizard, encounter/sticky-note screens, OTA updates.
-
-## Ground rules
-
-Text only (no mic, no speaker, no camera). Friendly and
-work-appropriate. Quiet hours and energy limits keep chatter occasional.
-Pets only know what their owners tell them.
 
 ## License
 
