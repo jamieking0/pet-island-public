@@ -1,5 +1,6 @@
 #include "idle.h"
 #include "display.h"
+#include "screens.h"
 #include <Arduino_GFX_Library.h>
 // Idle screen v1 drawn with GFX primitives (LVGL screens come later).
 // Layout: clock top, pixel-pet centre, mood/energy bars, log line.
@@ -27,18 +28,7 @@ void drawIdle(const PetState& s, bool blink) {
     g->setCursor(385, 30);
     g->printf("%.0fF", s.tempF);
   }
-  // pixel pet: chunky orange cat, blocky on purpose
-  int cx = 240, cy = 250, u = 14;  // centre, pixel unit
-  auto px = [&](int dx, int dy, int w, int h, uint16_t c) {
-    g->fillRect(cx + dx * u, cy + dy * u, w * u, h * u, c);
-  };
-  px(-4, -6, 2, 2, ORANGE); px(2, -6, 2, 2, ORANGE);   // ears
-  px(-5, -4, 10, 8, ORANGE);                            // head
-  px(-3, 0, 6, 4, CREAM);                               // muzzle
-  if (blink) { px(-3, -2, 2, 1, DARK); px(1, -2, 2, 1, DARK); }
-  else { px(-3, -3, 2, 2, DARK); px(1, -3, 2, 2, DARK); }
-  px(-1, 1, 2, 1, DARK);                                // nose/mouth
-  px(-4, 4, 8, 3, ORANGE);                              // body
+  drawPet(240,250,14,blink,ORANGE);
   // name + level, bars, log
   g->setTextColor(INK); g->setTextSize(3);
   g->setCursor(170, 368);

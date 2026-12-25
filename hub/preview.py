@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 BRAIN = "http://127.0.0.1:8090"
-LOG = Path("/home/jking0/brain-data/transcript.jsonl")
+LOG = Path.home() / "brain-data" / "transcript.jsonl"
 
 SPRITE = [
     r"  /\_/\  ",

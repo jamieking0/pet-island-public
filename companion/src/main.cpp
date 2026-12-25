@@ -7,11 +7,32 @@
 #include "config.h"
 #include "display.h"
 #include "idle.h"
+#include "screens.h"
 
 static PetState state;
 static long eventCursor = 0;
 static unsigned long lastPoll = 0, lastBlink = 0;
 static bool blink = false;
+enum Screen { SCR_IDLE, SCR_ENCOUNTER, SCR_NOTES };
+static Screen screen = SCR_IDLE;
+static Encounter encounter;
+static Note notesList[8]; static int notesCount = 0;
+static unsigned long encounterShownAt = 0;
+static void redraw() {
+  if (screen == SCR_ENCOUNTER) drawEncounter(state, encounter);
+  else if (screen == SCR_NOTES) drawNotes(state, notesList, notesCount);
+  else drawIdle(state, blink);
+}
+static void markFirstNoteRead() {
+  if (!notesCount || WiFi.status() != WL_CONNECTED) return;
+  HTTPClient http;
+  http.begin(String("http://") + BRAIN_HOST + ":" + BRAIN_PORT + "/note/read");
+  http.addHeader("Content-Type", "application/json");
+  JsonDocument doc; doc["to"] = PET_NAME; doc["ts"] = notesList[0].ts;
+  String body; serializeJson(doc, body);
+  Serial.printf("note/read -> %d\n", http.POST(body));
+  http.end();
+}
 
 void joinIsland() {
   WiFi.mode(WIFI_STA);
@@ -56,7 +77,13 @@ void pollState() {
   state.mood = doc["mood"] | state.mood;
   state.energy = doc["energy"] | state.energy;
   state.level = doc["level"] | state.level;
-  state.notes = doc["notes"].size();
+  notesCount = 0;
+  for (JsonObject n : doc["notes"].as<JsonArray>()) {
+    if (notesCount >= 8) break;
+    notesList[notesCount++] = {(const char*)(n["from"] | "?"),
+      (const char*)(n["text"] | ""), (const char*)(n["ts"] | "")};
+  }
+  state.notes = notesCount;
   state.timeStr = fmtTime(doc["time"] | "");
   state.dateStr = fmtDate(doc["time"] | "");
   if (!doc["weather"]["temp_f"].isNull())
@@ -66,10 +93,18 @@ void pollState() {
   for (JsonObject ev : events) {
     if (ev["type"] == "encounter") {
       JsonArray tr = ev["transcript"];
-      if (tr.size()) {
-        JsonObject last = tr[tr.size() - 1];
-        state.logLine = String((const char*)last["speaker"]) + ": " +
-                        (const char*)last["line"];
+      encounter.scene = (const char*)(ev["scene"] | "");
+      encounter.count = 0; encounter.fresh = true;
+      for (JsonObject t : tr) {
+        if (encounter.count >= 8) break;
+        encounter.lines[encounter.count++] =
+          {(const char*)(t["speaker"] | "?"), (const char*)(t["line"] | "")};
+      }
+      if (encounter.count) {
+        encounter.a = encounter.lines[0].speaker;
+        encounter.b = encounter.count > 1 ? encounter.lines[1].speaker : "";
+        auto& last = encounter.lines[encounter.count - 1];
+        state.logLine = last.speaker + ": " + last.line;
       }
     }
   }
@@ -94,19 +129,28 @@ void loop() {
   if (now - lastPoll > POLL_MS) {
     lastPoll = now;
     pollState();
-    drawIdle(state, blink);
+    if (encounter.fresh && screen == SCR_IDLE) {
+      encounter.fresh = false; screen = SCR_ENCOUNTER;
+      encounterShownAt = now;
+    }
+    redraw();
   }
-  if (now - lastBlink > 4000) {  // blink: redraw eyes closed briefly
+  if (screen == SCR_IDLE && now - lastBlink > 4000) {
     lastBlink = now;
-    drawIdle(state, true);
-    delay(180);
-    drawIdle(state, false);
+    drawIdle(state, true); delay(180); drawIdle(state, false);
+  }
+  if (screen == SCR_ENCOUNTER && now - encounterShownAt > 25000) {
+    screen = SCR_IDLE; redraw();
   }
   TouchPoint tp = touchRead();
   if (tp.down) {
-    Serial.printf("touch %d,%d\n", tp.x, tp.y);
-    state.logLine = "tap! (screens coming)";
-    drawIdle(state, false);
+    Serial.printf("touch %d,%d screen=%d\n", tp.x, tp.y, (int)screen);
+    if (screen == SCR_NOTES) { markFirstNoteRead(); screen = SCR_IDLE; lastPoll = 0; }
+    else if (screen == SCR_ENCOUNTER) screen = SCR_IDLE;
+    else if (tp.x > 380 && tp.y < 100) screen = SCR_NOTES;       // badge
+    else if (tp.y > 400) screen = notesCount ? SCR_NOTES : SCR_ENCOUNTER;
+    else screen = SCR_ENCOUNTER;                                  // tap pet
+    redraw();
     delay(300);
   }
   delay(20);

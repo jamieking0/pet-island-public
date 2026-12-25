@@ -12,7 +12,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-DATA = Path("/home/jking0/brain-data")
+DATA = Path.home() / "brain-data"
 CFG = json.loads((DATA / "weather-config.json").read_text())
 
 
