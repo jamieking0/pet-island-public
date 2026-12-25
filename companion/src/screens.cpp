@@ -103,10 +103,12 @@ void drawMessage(const PetState& s,const String& to,const char* phrase,bool sent
   g->setTextSize(2);
   if(sent){ g->setTextColor(0x07E0); g->setCursor(165,320); g->print("sent! tap to close"); }
   else {
-    g->fillRoundRect(45,320,180,64,10,0x2945);
-    g->fillRoundRect(255,320,180,64,10,0x07E0);
-    g->setTextColor(INK); g->setCursor(85,342); g->print("next phrase");
-    g->setCursor(325,342); g->print("SEND");
+    g->fillRoundRect(30,320,130,64,10,0x2945);
+    g->fillRoundRect(175,320,130,64,10,0x2945);
+    g->fillRoundRect(320,320,130,64,10,0x07E0);
+    g->setTextColor(INK); g->setCursor(62,342); g->print("next");
+    g->setCursor(215,342); g->print("type");
+    g->setCursor(360,342); g->print("SEND");
     g->setTextColor(DIM); g->setCursor(165,430); g->print("tap top = cancel");
   }
 }

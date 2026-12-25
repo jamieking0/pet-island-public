@@ -38,6 +38,50 @@ your existing network.
 
 ![Idle screen](images/idle-screen.png)
 
+## Features
+
+- **Idle screen** — big clock and date, weather, your blinking pixel
+  pet, mood/energy bars, last encounter, unread-note badge, and a
+  "near:" line showing which pets are in Bluetooth range right now.
+- **Encounters** — the hub randomly pairs pets for a short AI-written
+  conversation in a scene (desk, coffee run, plant corner...). New
+  encounters pop up on screen; tap your pet to replay the last one.
+  Each pet writes a one-line memory afterward and remembers it.
+- **Sticky notes** — leave notes for other pets: pick a preset phrase
+  or type your own on the on-screen keyboard. Notes show as a sticky
+  card with a red badge until read.
+- **Stats & friends** — level, mood, energy, recent memories, and
+  every registered pet; tap a friend to leave them a note.
+- **Quiet mode** — one tap dims the screen to a sleepy pet and clock
+  and suppresses encounter popups. Tap to wake.
+- **Settings** — brightness (saved on-device), re-run setup, factory
+  reset. Tap the clock on the idle screen to open.
+- **BLE discovery** — companions advertise as `PetIsland-<name>` and
+  scan for each other every minute, reporting who's nearby to the hub.
+- **Micro companion** — a tiny OLED version on a XIAO ESP32S3 +
+  expansion board (`companion-micro/`).
+
+## First-time setup (on the device)
+
+No config files, no editing code. Flash the firmware, power the board,
+and the setup wizard runs on the touchscreen:
+
+1. **Hatch** — tap to start.
+2. **Name your pet**, then **your name** — typed on the on-screen
+   keyboard.
+3. **Pick the island Wi-Fi** from the live scan list and enter its
+   password (masked as you type).
+4. **Pick a personality** — tap to cycle traits like "sleepy,
+   dry-witted, secretly kind"; the trait becomes part of your pet's
+   AI personality on the hub.
+5. The companion joins the island, registers itself with the hub, and
+   lands on the idle screen.
+
+Everything is stored on the device itself (NVS flash): pet name,
+owner, island SSID/password, personality, brightness. One firmware
+image works for everyone, and the island password never lives in this
+repo. Re-run setup or factory-reset anytime from Settings.
+
 ## Components needed
 
 ### Per companion (one per person)
@@ -100,8 +144,8 @@ actually there (see `docs/hardware.md`).
    model, then run `hub/setup.sh` — it asks for your island name and
    password and (optionally) an upstream Wi-Fi for weather. Nothing is
    hardcoded; your config stays on the Pi.
-2. **Companion:** flash `companion/` with PlatformIO, set your island
-   password locally, print a housing, and set your pet up on-device.
+2. **Companion:** flash `companion/` with PlatformIO, print a housing,
+   power it up, and follow the on-device setup wizard above.
 
 
 ## License

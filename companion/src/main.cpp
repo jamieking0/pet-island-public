@@ -15,13 +15,13 @@ static PetState state;
 static long eventCursor = 0;
 static unsigned long lastPoll = 0, lastBlink = 0, lastBle = 0;
 static bool blink = false;
-enum Screen { SCR_IDLE, SCR_ENCOUNTER, SCR_NOTES, SCR_STATS, SCR_MESSAGE, SCR_QUIET, SCR_WIZARD, SCR_SETTINGS };
+enum Screen { SCR_IDLE, SCR_ENCOUNTER, SCR_NOTES, SCR_STATS, SCR_MESSAGE, SCR_QUIET, SCR_WIZARD, SCR_SETTINGS, SCR_TYPE };
 static Screen screen = SCR_IDLE;
 static Encounter encounter;
 static Note notesList[8]; static int notesCount = 0;
 static unsigned long encounterShownAt = 0;
 static Friend friends[12]; static int friendsCount = 0;
-static String msgTo; static int phraseIdx = 0; static bool msgSent = false;
+static String msgTo, msgText; static int phraseIdx = 0; static bool msgSent = false;
 static const char* PHRASES[] = {
   "Hi! Hope your day is going well.",
   "Back in 5 - leave a note!",
@@ -35,10 +35,11 @@ static void redraw() {
   if (screen == SCR_ENCOUNTER) drawEncounter(state, encounter);
   else if (screen == SCR_NOTES) drawNotes(state, notesList, notesCount);
   else if (screen == SCR_STATS) drawStats(state, friends, friendsCount);
-  else if (screen == SCR_MESSAGE) drawMessage(state, msgTo, PHRASES[phraseIdx], msgSent);
+  else if (screen == SCR_MESSAGE) drawMessage(state, msgTo, msgText.length() ? msgText.c_str() : PHRASES[phraseIdx], msgSent);
   else if (screen == SCR_QUIET) drawQuiet(state);
   else if (screen == SCR_WIZARD) wizardDraw();
   else if (screen == SCR_SETTINGS) drawSettings(state);
+  else if (screen == SCR_TYPE) kbDraw();
   else drawIdle(state, blink);
 }
 static void sendNote() {
@@ -47,7 +48,7 @@ static void sendNote() {
   http.begin(String("http://") + BRAIN_HOST + ":" + BRAIN_PORT + "/note");
   http.addHeader("Content-Type", "application/json");
   JsonDocument doc; doc["from"] = cfg().pet; doc["to"] = msgTo;
-  doc["text"] = PHRASES[phraseIdx];
+  doc["text"] = msgText.length() ? msgText : String(PHRASES[phraseIdx]);
   String body; serializeJson(doc, body);
   int code = http.POST(body); http.end();
   msgSent = code == 200;
@@ -221,10 +222,19 @@ void loop() {
     else if (screen == SCR_QUIET) { screen = SCR_IDLE; displaySetBrightness(cfg().brightness); }
     else if (screen == SCR_NOTES) { markFirstNoteRead(); screen = SCR_IDLE; lastPoll = 0; }
     else if (screen == SCR_ENCOUNTER) screen = SCR_IDLE;
+    else if (screen == SCR_TYPE) {
+      if (kbTouchEntry(tp.x, tp.y)) {
+        if (kbEntry().length()) msgText = kbEntry();
+        screen = SCR_MESSAGE;
+      }
+    }
     else if (screen == SCR_MESSAGE) {
       if (msgSent || tp.y < 80) screen = SCR_IDLE;
-      else if (tp.x > 240 && tp.y > 300) sendNote();
-      else if (tp.y > 300) phraseIdx = (phraseIdx + 1) % PHRASE_COUNT;
+      else if (tp.y > 300 && tp.x > 310) sendNote();
+      else if (tp.y > 300 && tp.x > 165) {
+        kbBegin("Note to " + msgTo, msgText); screen = SCR_TYPE;
+      }
+      else if (tp.y > 300) { msgText = ""; phraseIdx = (phraseIdx + 1) % PHRASE_COUNT; }
     }
     else if (screen == SCR_STATS) {
       if (tp.y < 150) screen = SCR_IDLE;
@@ -234,7 +244,7 @@ void loop() {
           if (friends[i].name == state.name) continue;
           int rowY = 300 + idx * 46; idx++;
           if (tp.y >= rowY && tp.y < rowY + 46) {
-            msgTo = friends[i].name; phraseIdx = 0; msgSent = false;
+            msgTo = friends[i].name; phraseIdx = 0; msgSent = false; msgText = "";
             screen = SCR_MESSAGE; picked = true; break;
           }
         }

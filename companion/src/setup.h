@@ -12,3 +12,8 @@ void wizardBegin(); void wizardDraw();
 bool wizardTouch(int x, int y);  // true when setup finished
 void drawSettings(const PetState& s);
 int settingsTouch(int x, int y); // 0 none 1 close 2 brightness 3 rerun wizard 4 reset
+// Generic keyboard (typed notes)
+void kbBegin(const String& titleText, const String& initial);
+void kbDraw();
+bool kbTouchEntry(int x, int y);  // true when DONE
+String kbEntry();

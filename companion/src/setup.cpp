@@ -75,7 +75,7 @@ static int kbTouch(int x,int y){
     int n=strlen(ROWS[r]), w=42, yy=165+r*58;
     if(y<yy||y>yy+50) continue;
     int i=(x-30-(10-n)*w/2)/w;
-    if(i>=0&&i<n){ char c=ROWS[r][i]; if(shift&&c>='a')c-=32; entry+=c; shift=false; }
+    if(i>=0&&i<n&&entry.length()<90){ char c=ROWS[r][i]; if(shift&&c>='a')c-=32; entry+=c; shift=false; }
   }
   return 0;
 }
@@ -160,3 +160,9 @@ int settingsTouch(int x,int y){
     displaySetBrightness(C.brightness); drawSettings(PetState()); return 2; }
   if(i==1) return 3; if(i==2) return 4; return 1;
 }
+static String kbTitle;
+void kbBegin(const String& t,const String& initial){ kbTitle=t; entry=initial; shift=true; }
+void kbDraw(){ Arduino_GFX* g=gfx(); if(!g) return;
+  title(g,kbTitle.c_str(),"tap DONE when finished"); drawKeyboard(g,false); }
+bool kbTouchEntry(int x,int y){ bool d=kbTouch(x,y)==1; if(!d) kbDraw(); return d; }
+String kbEntry(){ return entry; }
