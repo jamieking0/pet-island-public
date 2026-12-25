@@ -9,5 +9,6 @@ struct PetState {
   String logLine = "waiting for brain...";
   bool online = false;
   String memories[3]; int memoryCount = 0;
+  String nearby;  // comma list from BLE scan
 };
 void drawIdle(const PetState& s, bool blink);

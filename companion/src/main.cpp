@@ -8,10 +8,11 @@
 #include "display.h"
 #include "idle.h"
 #include "screens.h"
+#include "ble.h"
 
 static PetState state;
 static long eventCursor = 0;
-static unsigned long lastPoll = 0, lastBlink = 0;
+static unsigned long lastPoll = 0, lastBlink = 0, lastBle = 0;
 static bool blink = false;
 enum Screen { SCR_IDLE, SCR_ENCOUNTER, SCR_NOTES, SCR_STATS, SCR_MESSAGE, SCR_QUIET };
 static Screen screen = SCR_IDLE;
@@ -155,6 +156,7 @@ void setup() {
   state.name = PET_NAME;
   drawIdle(state, false);
   joinIsland();
+  bleBegin(PET_NAME);
   pollState();
   drawIdle(state, false);
 }
@@ -176,6 +178,24 @@ void loop() {
   }
   if (screen == SCR_ENCOUNTER && now - encounterShownAt > 25000) {
     screen = SCR_IDLE; redraw();
+  }
+  if (now - lastBle > 60000) {  // BLE discovery sweep + report
+    lastBle = now;
+    String names[8];
+    int n = bleScanNearby(names, 8);
+    state.nearby = "";
+    for (int i = 0; i < n; i++) state.nearby += (i ? "," : "") + names[i];
+    if (WiFi.status() == WL_CONNECTED) {
+      HTTPClient http;
+      http.begin(String("http://") + BRAIN_HOST + ":" + BRAIN_PORT + "/presence");
+      http.addHeader("Content-Type", "application/json");
+      JsonDocument doc; doc["pet"] = PET_NAME; doc["present"] = true;
+      JsonArray arr = doc["nearby"].to<JsonArray>();
+      for (int i = 0; i < n; i++) arr.add(names[i]);
+      String body; serializeJson(doc, body);
+      http.POST(body); http.end();
+    }
+    if (screen == SCR_IDLE) redraw();
   }
   TouchPoint tp = touchRead();
   if (tp.down) {

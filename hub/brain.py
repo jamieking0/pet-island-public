@@ -379,6 +379,7 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/presence":
                 presence[data["pet"]] = {
                     "present": bool(data["present"]),
+                    "nearby": data.get("nearby", []),
                     "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}
                 log_event({"type": "presence", "pet": data["pet"],
                            "present": bool(data["present"])})

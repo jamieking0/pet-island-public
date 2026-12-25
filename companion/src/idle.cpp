@@ -41,6 +41,7 @@ void drawIdle(const PetState& s, bool blink) {
   g->print(s.logLine.substring(0, 38));
   g->setCursor(40,458); g->print("stats");
   g->setCursor(390,458); g->print("notes");
+  if (s.nearby.length()) { g->setCursor(150,458); g->print("near: " + s.nearby.substring(0,16)); }
   if (s.notes > 0) {
     g->fillCircle(438, 42, 20, 0xF800);
     g->setTextColor(INK); g->setTextSize(3);
