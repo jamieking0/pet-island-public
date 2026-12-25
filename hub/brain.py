@@ -9,6 +9,7 @@ Stdlib only. Run: python3 brain.py  (listens on 127.0.0.1:8090)
 State lives in ~/brain-data/ as JSON/JSONL so it is easy to inspect.
 """
 import json
+import secrets
 import os
 import random
 import threading
@@ -23,6 +24,7 @@ DATA = Path.home() / "brain-data"
 DATA.mkdir(exist_ok=True)
 PETS_FILE = DATA / "pets.json"
 NOTES_FILE = DATA / "notes.json"
+PAIR_FILE = DATA / "pairing.json"
 LOG_FILE = DATA / "transcript.jsonl"
 SCHED_FILE = DATA / "scheduler.json"
 
