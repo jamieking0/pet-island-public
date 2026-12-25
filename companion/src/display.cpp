@@ -64,8 +64,11 @@ bool displayBegin() {
       5, 45, 48, 47, 21,         // B0-B4
       0, 10, 8, 50,              // hsync pol/front/pulse/back
       0, 10, 8, 20);             // vsync pol/front/pulse/back
+  // ST7701 init over 3-wire SPI, then RGB data
+  Arduino_DataBus* initBus = new Arduino_SWSPI(
+      GFX_NOT_DEFINED, LCD_CS, LCD_SCK, LCD_MOSI, GFX_NOT_DEFINED);
   panel = new Arduino_RGB_Display(
-      480, 480, bus, 0, true, LCD_CS, LCD_SCK, LCD_MOSI,
+      480, 480, bus, 0, true, initBus,
       GFX_NOT_DEFINED, st7701_type1_init_operations,
       sizeof(st7701_type1_init_operations));
   if (!panel->begin(12000000)) {  // 12 MHz pixel clock per Waveshare demo
