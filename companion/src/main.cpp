@@ -128,6 +128,8 @@ void pollState() {
   state.dateStr = fmtDate(doc["time"] | "");
   if (!doc["weather"]["temp_f"].isNull())
     state.tempF = doc["weather"]["temp_f"].as<float>();
+  if (!doc["weather"]["weather_code"].isNull())
+    state.weatherCode = doc["weather"]["weather_code"].as<int>();
   eventCursor = doc["event_cursor"] | eventCursor;
   JsonArray events = doc["events"];
   for (JsonObject ev : events) {
@@ -159,6 +161,8 @@ void setup() {
   if (!displayBegin()) Serial.println("DISPLAY FAILED - check revision");
   cfgLoad();
   state.name = cfg().pet;
+  state.spriteColor = cfg().spriteColor; state.spriteEars = cfg().spriteEars;
+  state.spriteAcc = cfg().spriteAcc;
   displaySetBrightness(cfg().brightness);
   if (!cfg().configured) { screen = SCR_WIZARD; wizardBegin(); wizardDraw(); return; }
   drawIdle(state, false);
@@ -210,6 +214,8 @@ void loop() {
     if (screen == SCR_WIZARD) {
       if (wizardTouch(tp.x, tp.y)) {
         screen = SCR_IDLE; state.name = cfg().pet;
+  state.spriteColor = cfg().spriteColor; state.spriteEars = cfg().spriteEars;
+  state.spriteAcc = cfg().spriteAcc;
         bleBegin(cfg().pet); lastPoll = 0; redraw();
       }
     }

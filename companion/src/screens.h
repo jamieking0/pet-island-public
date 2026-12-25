@@ -10,6 +10,8 @@ struct Note { String from; String text; String ts; };
 void drawEncounter(const PetState& s, const Encounter& e);
 void drawNotes(const PetState& s, const Note* notes, int count);
 void drawPet(int cx, int cy, int u, bool blink, uint16_t body);
+void drawPetEx(int cx, int cy, int u, bool blink, int color, int ears, int acc);
+uint16_t spriteColor(int idx);
 
 struct Friend { String name; String owner; int mood=3, level=1, energy=5; };
 void drawStats(const PetState& s, const Friend* f, int count);

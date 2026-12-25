@@ -14,6 +14,8 @@ void cfgLoad(){
   C.ssid=p.getString("ssid",C.ssid); C.pass=p.getString("pass","");
   C.trait=p.getString("trait",C.trait);
   C.brightness=p.getInt("bright",80); C.configured=p.getBool("done",false);
+  C.spriteColor=p.getInt("scolor",0); C.spriteEars=p.getInt("sears",0);
+  C.spriteAcc=p.getInt("sacc",0);
   p.end();
 }
 void cfgSave(){
@@ -21,6 +23,8 @@ void cfgSave(){
   p.putString("pet",C.pet); p.putString("owner",C.owner);
   p.putString("ssid",C.ssid); p.putString("pass",C.pass);
   p.putString("trait",C.trait); p.putInt("bright",C.brightness);
+  p.putInt("scolor",C.spriteColor); p.putInt("sears",C.spriteEars);
+  p.putInt("sacc",C.spriteAcc);
   p.putBool("done",C.configured); p.end();
 }
 void cfgReset(){ Preferences p; p.begin("petisland",false); p.clear(); p.end(); }
@@ -94,13 +98,29 @@ void wizardDraw(){
     return; }
   if(step==4){ title(g,"Island password",C.ssid.c_str()); drawKeyboard(g,true); return; }
   if(step==5){ title(g,"Pick a personality","tap to cycle, DONE to finish");
-    drawPet(240,190,12,false,0xFD20);
+    drawPetEx(240,190,12,false,C.spriteColor,C.spriteEars,C.spriteAcc);
     g->fillRoundRect(30,300,420,70,8,KEY); g->setTextColor(INK);
     g->setTextSize(2); g->setCursor(48,325); g->print(TRAITS[traitIdx]);
     g->fillRoundRect(150,395,180,56,8,ACC); g->setCursor(215,413); g->print("DONE");
     return; }
+  if(step==6){ title(g,"Style your pet","tap a row to change it");
+    drawPetEx(240,185,13,false,C.spriteColor,C.spriteEars,C.spriteAcc);
+    const char* rows[]={"color","ears","accessory"};
+    const char* ears[]={"pointy","floppy","sprout"};
+    const char* acc[]={"none","bow","hat","glasses"};
+    for(int i=0;i<3;i++){ int y=275+i*52;
+      g->fillRoundRect(60,y,360,44,8,KEY); g->setTextColor(INK);
+      g->setTextSize(2); g->setCursor(80,y+14); g->print(rows[i]);
+      g->setCursor(300,y+14);
+      if(i==0) g->printf("#%d",C.spriteColor+1);
+      else if(i==1) g->print(ears[C.spriteEars]);
+      else g->print(acc[C.spriteAcc]); }
+    g->fillRoundRect(150,435,180,40,8,ACC); g->setCursor(215,447); g->print("DONE");
+    return; }
+  if(step==7){ title(g,"Hub pairing code","shown on the hub screen");
+    drawKeyboard(g,false); return; }
   title(g,"All set!",(C.pet+" joins the island").c_str());
-  drawPet(240,260,16,false,0xFD20);
+  drawPetEx(240,260,16,false,C.spriteColor,C.spriteEars,C.spriteAcc);
 }
 static void scanNets(){
   WiFi.mode(WIFI_STA); WiFi.disconnect();
@@ -123,10 +143,13 @@ static void finish(){
     JsonDocument d; d["name"]=C.pet; d["owner"]=C.owner;
     d["personality"]="You are "+C.pet+", a pixel pet on "+C.owner+
       "'s desk. You are "+C.trait+".";
+    d["pair_code"]=C.pairCode;
+    JsonObject sp=d["sprite"].to<JsonObject>();
+    sp["color"]=C.spriteColor; sp["ears"]=C.spriteEars; sp["accessory"]=C.spriteAcc;
     String b; serializeJson(d,b);
     Serial.printf("register -> %d\n",http.POST(b)); http.end();
   }
-  step=6;
+  step=8;
 }
 bool wizardTouch(int x,int y){
   if(step==0){ step=1; entry=""; shift=true; }
@@ -137,8 +160,15 @@ bool wizardTouch(int x,int y){
     else { int i=(y-110)/56; if(i>=0&&i<netCount){ C.ssid=nets[i]; entry=""; shift=false; step=4; } }
   }
   else if(step==4){ if(kbTouch(x,y)){ C.pass=entry; step=5; } }
-  else if(step==5){ if(y>395) finish(); else traitIdx=(traitIdx+1)%6; }
-  else if(step==6) return true;
+  else if(step==5){ if(y>395) step=6; else traitIdx=(traitIdx+1)%6; }
+  else if(step==6){
+    if(y>435){ entry=""; shift=false; step=7; }
+    else { int i=(y-275)/52;
+      if(i==0) C.spriteColor=(C.spriteColor+1)%6;
+      else if(i==1) C.spriteEars=(C.spriteEars+1)%3;
+      else if(i==2) C.spriteAcc=(C.spriteAcc+1)%4; } }
+  else if(step==7){ if(kbTouch(x,y)){ C.pairCode=entry; finish(); } }
+  else if(step==8) return true;
   wizardDraw(); return false;
 }
 void drawSettings(const PetState& s){

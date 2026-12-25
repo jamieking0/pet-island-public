@@ -67,6 +67,14 @@ presence = {}                    # pet -> {"present": bool, "ts": ...}
 FIRMWARE_VERSION = "0.1.0"
 
 
+def pair_code():
+    """Current hub pairing code; created on first use, shown on hub screen."""
+    if PAIR_FILE.exists():
+        return json.loads(PAIR_FILE.read_text())["code"]
+    code = f"{secrets.randbelow(1000000):06d}"
+    save_json(PAIR_FILE, {"code": code})
+    return code
+
 def load_json(path, default):
     if path.exists():
         return json.loads(path.read_text())
@@ -295,6 +303,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status": "ok", "pets": list(pets)})
         elif url.path == "/pets":
             self._send(200, pets)
+        elif url.path == "/pair":
+            self._send(200, {"code": pair_code()})
         elif url.path == "/weather":
             wf = DATA / "weather.json"
             self._send(200, json.loads(wf.read_text()) if wf.exists()
@@ -330,7 +340,7 @@ class Handler(BaseHTTPRequestHandler):
                 "pets_online": list(pets),
                 "pets": [{"name": n, "owner": q.get("owner", ""),
                           "mood": q.get("mood", 3), "level": q.get("level", 1),
-                          "energy": q.get("energy", 5)}
+                          "energy": q.get("energy", 5), "sprite": q.get("sprite", {})}
                          for n, q in pets.items()],
                 "quiet_now": in_quiet_hours(),
                 "firmware_version": FIRMWARE_VERSION,
@@ -346,16 +356,24 @@ class Handler(BaseHTTPRequestHandler):
             data = self._body()
             if self.path == "/register":
                 name = data["name"]
+                if name not in pets and str(data.get("pair_code", "")) != pair_code():
+                    self._send(403, {"error": "bad pairing code"})
+                    return
                 with lock:
                     pets[name] = {
                         "owner": data.get("owner", ""),
                         "personality": data["personality"],
                         "memories": pets.get(name, {}).get("memories", []),
                         "mood": 3, "level": 1, "energy": 5,
+                        "sprite": data.get("sprite", {"color": 0, "ears": 0, "accessory": 0}),
                     }
                     save_json(PETS_FILE, pets)
                 log_event({"type": "register", "pet": name})
                 self._send(200, {"registered": name})
+            elif self.path == "/pair/rotate":
+                code = f"{secrets.randbelow(1000000):06d}"
+                save_json(PAIR_FILE, {"code": code})
+                self._send(200, {"code": code})
             elif self.path == "/encounter":
                 a, b = data["a"], data["b"]
                 if a not in pets or b not in pets:

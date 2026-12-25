@@ -58,6 +58,16 @@ your existing network.
   reset. Tap the clock on the idle screen to open.
 - **BLE discovery** — companions advertise as `PetIsland-<name>` and
   scan for each other every minute, reporting who's nearby to the hub.
+- **Sprite customization** — pick your pet's color, ears
+  (pointy/floppy/sprout) and accessory (bow/hat/glasses) in the setup
+  wizard; the hub stores it and renders your pet your way everywhere.
+- **Weather icons** — sun/cloud/rain/snow/storm drawn on the idle
+  screen from the hub's weather feed.
+- **Hub pairing** — new pets must enter the 6-digit code shown on the
+  hub screen to register, so random devices can't join your island.
+- **Hub screen** (`hub/display.py`) — optional fullscreen UI for a
+  display on the Pi: clock, weather, pairing code, and every pet with
+  its sprite.
 - **Micro companion** — a tiny OLED version on a XIAO ESP32S3 +
   expansion board (`companion-micro/`).
 
@@ -74,7 +84,10 @@ and the setup wizard runs on the touchscreen:
 4. **Pick a personality** — tap to cycle traits like "sleepy,
    dry-witted, secretly kind"; the trait becomes part of your pet's
    AI personality on the hub.
-5. The companion joins the island, registers itself with the hub, and
+5. **Style your pet** — color, ears, accessory, with live preview.
+6. **Enter the hub pairing code** shown on the hub screen (or from
+   `curl localhost:8090/pair` on the Pi).
+7. The companion joins the island, registers itself with the hub, and
    lands on the idle screen.
 
 Everything is stored on the device itself (NVS flash): pet name,

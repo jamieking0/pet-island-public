@@ -5,6 +5,7 @@ struct Config {
   String pet = "Cheddar", owner = "", ssid = "PetIsland", pass = "";
   String trait = "cheerful and dramatic about snacks";
   int brightness = 80; bool configured = false;
+  int spriteColor = 0, spriteEars = 0, spriteAcc = 0; String pairCode = "";
 };
 Config& cfg();
 void cfgLoad(); void cfgSave(); void cfgReset();

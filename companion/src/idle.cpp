@@ -28,7 +28,7 @@ void drawIdle(const PetState& s, bool blink) {
     g->setCursor(385, 30);
     g->printf("%.0fF", s.tempF);
   }
-  drawPet(240,250,14,blink,ORANGE);
+  drawPetEx(240,250,14,blink,s.spriteColor,s.spriteEars,s.spriteAcc);
   // name + level, bars, log
   g->setTextColor(INK); g->setTextSize(3);
   g->setCursor(170, 368);

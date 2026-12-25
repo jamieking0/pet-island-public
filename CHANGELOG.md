@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Sprite customization (color/ears/accessory) in the setup wizard,
+  stored on-device and on the hub.
+- Weather icons on the idle screen.
+- Hub pairing: 6-digit code required to register a new pet.
+- Hub screen app (`hub/display.py`) for a Pi display.
+
 - First-boot setup wizard on the touchscreen: name your pet and
   yourself, pick the island Wi-Fi from a scan list, enter the
   password, choose a personality trait; config stored on-device (NVS),

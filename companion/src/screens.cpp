@@ -14,6 +14,24 @@ void drawPet(int cx,int cy,int u,bool blink,uint16_t body){
   else { px(-3,-3,2,2,DARK); px(1,-3,2,2,DARK); }
   px(-1,1,2,1,DARK); px(-4,4,8,3,body);
 }
+static const uint16_t PALETTE[]={0xFD20,0xFBE0,0x07E0,0x3D7F,0xF81F,0xFFFF};
+uint16_t spriteColor(int idx){ return PALETTE[((idx%6)+6)%6]; }
+void drawPetEx(int cx,int cy,int u,bool blink,int color,int ears,int acc){
+  Arduino_GFX* g=gfx(); if(!g) return;
+  uint16_t body=spriteColor(color);
+  auto px=[&](int dx,int dy,int w,int h,uint16_t c){
+    g->fillRect(cx+dx*u,cy+dy*u,w*u,h*u,c); };
+  if(ears==0){ px(-4,-6,2,2,body); px(2,-6,2,2,body); }        // pointy
+  else if(ears==1){ px(-6,-4,2,5,body); px(4,-4,2,5,body); }   // floppy
+  else { px(-1,-7,2,3,body); }                                  // sprout
+  px(-5,-4,10,8,body); px(-3,0,6,4,CREAM);
+  if(blink){ px(-3,-2,2,1,DARK); px(1,-2,2,1,DARK); }
+  else { px(-3,-3,2,2,DARK); px(1,-3,2,2,DARK); }
+  px(-1,1,2,1,DARK); px(-4,4,8,3,body);
+  if(acc==1){ px(-1,-8,2,2,0xF800); px(-3,-7,2,1,0xF800); px(1,-7,2,1,0xF800); } // bow
+  else if(acc==2){ px(-4,-8,8,2,0x2945); px(-3,-10,6,2,0x2945); }               // hat
+  else if(acc==3){ px(-4,-3,3,1,DARK); px(1,-3,3,1,DARK); px(-1,-3,2,1,DARK); } // glasses
+}
 static int wrap(Arduino_GFX* g,String t,int x,int y,int chars,int lh){
   while(t.length()){
     String chunk=t;
