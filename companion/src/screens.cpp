@@ -67,3 +67,55 @@ void drawNotes(const PetState& s,const Note* notes,int count){
   g->setTextColor(DIM); g->setTextSize(2);
   g->setCursor(95,420); g->print("tap = mark read + close");
 }
+
+void drawStats(const PetState& s,const Friend* f,int count){
+  Arduino_GFX* g=gfx(); if(!g) return;
+  g->fillScreen(BG); drawPet(80,95,7,false,ORANGE);
+  g->setTextColor(INK); g->setTextSize(3);
+  g->setCursor(150,45); g->printf("%s Lv.%d",s.name.c_str(),s.level);
+  g->setTextSize(2); g->setTextColor(DIM);
+  g->setCursor(150,85); g->printf("mood %d/5   energy %d/5",s.mood,s.energy);
+  g->setCursor(150,112); g->printf("notes waiting: %d",s.notes);
+  g->setTextColor(INK); g->setCursor(30,165); g->print("memories:");
+  g->setTextColor(DIM); int y=192;
+  if(!s.memoryCount){ g->setCursor(30,y); g->print("- none yet"); y+=24; }
+  for(int i=0;i<s.memoryCount;i++){ y=wrap(g,"- "+s.memories[i],30,y,36,22)+4; }
+  g->setTextColor(INK); g->setCursor(30,268); g->print("friends (tap = message):");
+  y=300;  // fixed rows so touch zones match
+  for(int i=0;i<count && y<440;i++){
+    if(f[i].name==s.name) continue;
+    g->fillRoundRect(30,y,420,38,8,0x2945);
+    g->setTextColor(INK); g->setCursor(45,y+10);
+    g->printf("%s (%s) Lv.%d mood %d",f[i].name.c_str(),
+              f[i].owner.c_str(),f[i].level,f[i].mood);
+    y+=46;
+  }
+  g->setTextColor(DIM); g->setCursor(150,462); g->print("tap top = close");
+}
+void drawMessage(const PetState& s,const String& to,const char* phrase,bool sent){
+  Arduino_GFX* g=gfx(); if(!g) return;
+  g->fillScreen(BG);
+  g->setTextColor(INK); g->setTextSize(3);
+  g->setCursor(30,30); g->printf("Note to %s",to.c_str());
+  g->fillRoundRect(45,95,390,190,10,STICKY);
+  g->setTextColor(DARK); g->setTextSize(3);
+  wrap(g,phrase,70,130,20,36);
+  g->setTextSize(2);
+  if(sent){ g->setTextColor(0x07E0); g->setCursor(165,320); g->print("sent! tap to close"); }
+  else {
+    g->fillRoundRect(45,320,180,64,10,0x2945);
+    g->fillRoundRect(255,320,180,64,10,0x07E0);
+    g->setTextColor(INK); g->setCursor(85,342); g->print("next phrase");
+    g->setCursor(325,342); g->print("SEND");
+    g->setTextColor(DIM); g->setCursor(165,430); g->print("tap top = cancel");
+  }
+}
+void drawQuiet(const PetState& s){
+  Arduino_GFX* g=gfx(); if(!g) return;
+  g->fillScreen(0x0000);
+  g->setTextColor(DIM); g->setTextSize(5);
+  g->setCursor(130,60); g->print(s.timeStr);
+  drawPet(240,250,14,true,0x9A60);
+  g->setTextSize(2); g->setCursor(120,390);
+  g->printf("%s is resting. tap to wake",s.name.c_str());
+}

@@ -36,8 +36,11 @@ void drawIdle(const PetState& s, bool blink) {
   bar(g, 90, 402, 130, s.mood, 0x07E0);
   bar(g, 260, 402, 130, s.energy, 0xFFE0);
   g->setTextSize(2); g->setTextColor(DIM);
+  g->setCursor(24, 24); g->print("quiet");
   g->setCursor(40, 432);
   g->print(s.logLine.substring(0, 38));
+  g->setCursor(40,458); g->print("stats");
+  g->setCursor(390,458); g->print("notes");
   if (s.notes > 0) {
     g->fillCircle(438, 42, 20, 0xF800);
     g->setTextColor(INK); g->setTextSize(3);
@@ -46,7 +49,7 @@ void drawIdle(const PetState& s, bool blink) {
   }
   if (!s.online) {
     g->setTextColor(0xF800); g->setTextSize(2);
-    g->setCursor(175, 458);
+    g->setCursor(175, 120);
     g->print("brain offline");
   }
 }

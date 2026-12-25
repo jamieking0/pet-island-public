@@ -8,5 +8,6 @@ struct PetState {
   float tempF = NAN;
   String logLine = "waiting for brain...";
   bool online = false;
+  String memories[3]; int memoryCount = 0;
 };
 void drawIdle(const PetState& s, bool blink);

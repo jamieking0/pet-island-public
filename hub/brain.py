@@ -328,6 +328,10 @@ class Handler(BaseHTTPRequestHandler):
                 "event_cursor": event_seq,
                 "presence": presence,
                 "pets_online": list(pets),
+                "pets": [{"name": n, "owner": q.get("owner", ""),
+                          "mood": q.get("mood", 3), "level": q.get("level", 1),
+                          "energy": q.get("energy", 5)}
+                         for n, q in pets.items()],
                 "quiet_now": in_quiet_hours(),
                 "firmware_version": FIRMWARE_VERSION,
             })
