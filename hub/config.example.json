@@ -1,0 +1,9 @@
+{
+  "island_ssid": "PetIsland",
+  "island_password": "choose-a-password",
+  "upstream_ssid": "",
+  "upstream_password": "",
+  "lat": 0.0,
+  "lon": 0.0,
+  "weather_swap": false
+}

@@ -1,0 +1,5 @@
+brain-data/
+*.jsonl
+config.h.local
+__pycache__/
+.pio/
