@@ -30,6 +30,60 @@ your work or home network.
 
 ![Idle screen](images/idle-screen.png)
 
+## Components needed
+
+### Per companion (one per person)
+
+| Part | Notes |
+|---|---|
+| Waveshare ESP32-S3-Touch-LCD-4 | 4-inch 480x480 capacitive touch, ESP32-S3, 16MB flash / 8MB PSRAM, Wi-Fi + BLE. The non-audio version (not the 4B). |
+| USB-C cable + 5V USB power | Any phone charger / desk USB port. |
+| 3D-printed housing | Files in `housing/` (PETG recommended), plus M3 screws and rubber feet. |
+
+That's it — no sensors, no wiring, no soldering. The microcontroller
+is built into the screen board.
+
+### Hub (one per group)
+
+| Part | Notes |
+|---|---|
+| Raspberry Pi 3 Model B or better | 1GB RAM minimum; a Pi 3 is enough for the tiny model. |
+| microSD card (8GB+) or USB SSD | For Raspberry Pi OS Lite 64-bit. |
+| Power supply | 5V/2.5A for Pi 3 (micro-USB), official supply for newer Pis. |
+| Ethernet cable (setup) | Handy while the Pi's Wi-Fi is busy broadcasting the island. |
+
+### Optional: micro companion
+
+| Part | Notes |
+|---|---|
+| Seeed Studio XIAO ESP32S3 | With antenna attached. |
+| Seeed XIAO Expansion Board | Onboard 0.96-inch OLED; the micro pet in `companion-micro/`. |
+
+## Software to install
+
+**To flash a companion board** (on your computer):
+
+- [VS Code](https://code.visualstudio.com/) with the
+  [PlatformIO IDE extension](https://platformio.org/install/ide?install=vscode)
+  — open the `companion/` folder and use PlatformIO's Upload button.
+  (Or install the PlatformIO CLI and run `pio run -t upload`.)
+- A USB data cable (charge-only cables won't flash).
+
+**To flash the micro companion:**
+
+- [Arduino IDE](https://www.arduino.cc/en/software) with the ESP32
+  board package, plus the **U8g2** library (Tools → Manage Libraries).
+
+**To set up the hub:**
+
+- [Raspberry Pi Imager](https://www.raspberrypi.com/software/) to write
+  Raspberry Pi OS Lite (64-bit); set hostname, user, Wi-Fi and SSH in
+  its settings before writing.
+- An SSH client (built into Windows/macOS/Linux terminals).
+- On the Pi: `git`, `cmake`, `build-essential` to build llama.cpp,
+  then the Qwen2.5-0.5B-Instruct Q4_K_M model file.
+
+
 ## Quick start
 
 1. **Hub:** Raspberry Pi OS Lite 64-bit, build llama.cpp, download the
